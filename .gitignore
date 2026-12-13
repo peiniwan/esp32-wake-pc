@@ -1,0 +1,22 @@
+# 构建产物
+build/
+*.bin
+*.elf
+*.map
+
+# 运行产物（都含内网 IP、主机名，别提交）
+pc_agent.log
+pc_agent.log.*
+pc_last_sleep.json
+wake_report.json
+wake_report.txt
+panel.env
+__pycache__/
+*.pyc
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
