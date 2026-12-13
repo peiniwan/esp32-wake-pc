@@ -131,11 +131,16 @@ SendMessageTimeoutW(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, 2,
   （**不要**用 `rundll32 powrprof.dll,SetSuspendState 0,1,0`——第二个参数会落成 `bForce=1`，等于顺手禁掉唤醒事件）
 - 醒来后立刻：不是电源键叫醒的 → 关屏 → 收集取证 → 上报面板
 
-跑起来：
+跑起来。面板地址有两种给法，**选配置文件**，开机自启才不会失效：
 
 ```powershell
-$env:PC_PANEL = "http://192.168.1.2:8765"     # 你的面板地址
-$env:PC_NAME  = "书房笔记本"
+# 方式一（推荐）：脚本同目录建 pc_agent.env，写两行
+#   PC_PANEL=http://192.168.1.2:8765
+#   PC_NAME=书房笔记本
+cp .\scripts\pc_agent.env.example .\scripts\pc_agent.env   # 然后改内容
+
+# 方式二：临时设环境变量（关掉终端就没了，开机自启拿不到）
+$env:PC_PANEL = "http://192.168.1.2:8765"
 
 # 调试用（有控制台，能看日志）
 python .\scripts\pc_agent.py

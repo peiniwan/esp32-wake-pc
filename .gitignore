@@ -11,6 +11,7 @@ pc_last_sleep.json
 wake_report.json
 wake_report.txt
 panel.env
+pc_agent.env
 __pycache__/
 *.pyc
 

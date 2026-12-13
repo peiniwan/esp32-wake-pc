@@ -33,12 +33,39 @@ import time
 import urllib.error
 import urllib.request
 
-PANEL = (os.environ.get("PC_PANEL") or "").rstrip("/")
-PC_NAME = os.environ.get("PC_NAME") or socket.gethostname()
-POLL_SEC = 5
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _cfg(name, default=""):
+    """先读环境变量，再读脚本同目录的 pc_agent.env（一行一个 KEY=VALUE，# 开头是注释）。
+
+    支持文件是为了「开机自启」时不用先配好环境变量——快捷方式拉起来的进程
+    拿不到你在终端里 export 的值，这是最常见的「重启后就不工作了」。
+    """
+    v = (os.environ.get(name) or "").strip()
+    if v:
+        return v
+    p = os.path.join(HERE, "pc_agent.env")
+    if os.path.isfile(p):
+        try:
+            for line in open(p, encoding="utf-8"):
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, val = line.split("=", 1)
+                if k.strip() == name:
+                    return val.strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return default
+
+
+PANEL = _cfg("PC_PANEL").rstrip("/")
+PC_NAME = _cfg("PC_NAME") or socket.gethostname()
+POLL_SEC = 5
 if not PANEL:
-    raise SystemExit("请先设置环境变量 PC_PANEL，例如 PC_PANEL=http://192.168.1.2:8765")
+    raise SystemExit("没配面板地址：设置环境变量 PC_PANEL，或在脚本同目录建 pc_agent.env，"
+                     "写一行 PC_PANEL=http://192.168.1.2:8765")
 LOG = os.path.join(HERE, "pc_agent.log")
 STATE = os.path.join(HERE, "pc_last_sleep.json")
 REPORT_J = os.path.join(HERE, "wake_report.json")
