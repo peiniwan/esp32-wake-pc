@@ -198,6 +198,13 @@ def snap_before_sleep():
     return d
 
 
+def _is_wireless(src):
+    """唤醒源看着像不像无线/网络适配器。别写死某一块网卡的型号，换机器就失效了。"""
+    low = (src or "").lower()
+    return any(k in low for k in
+               ("wireless", "wi-fi", "wifi", "wlan", "802.11", "网络适配器", "无线"))
+
+
 def forensics_after_sleep(snap, lastwake=None):
     """醒来立刻取证：这次到底是魔术包叫醒的，还是别的东西？"""
     sleep_at = float(snap.get("at") or time.time())
@@ -227,9 +234,9 @@ def forensics_after_sleep(snap, lastwake=None):
             src = m.group(1).strip()
 
     low = src.lower()
-    if "9560" in src or "wireless" in low or "网络适配器" in src:
-        # 有些笔记本（实测 MSI GS65 + Intel 9560）的唤醒源归属不可靠：外接键盘唤醒、ESP32 唤醒棒唤醒都被记成
-        # Intel 9560，所以这里只描述“记到了什么”，不要断言是魔术包（2026-12-12 实测）。
+    if _is_wireless(src):
+        # 不少笔记本的唤醒源归属不可靠：外接键盘唤醒、USB 唤醒棒唤醒，都可能被记成
+        # 某块无线网卡。所以这里只描述“记到了什么”，不要断言是魔术包。
         verdict = "记录为无线网卡唤醒（本机归属不准，未必真是它）"
     elif "usb" in low or "可扩展主机控制器" in src:
         verdict = "USB 设备唤醒（键盘/鼠标/唤醒棒）"
@@ -242,11 +249,11 @@ def forensics_after_sleep(snap, lastwake=None):
 
     # 定时唤醒在 Windows 里通常不落设备唤醒源（RTC 不算“设备”）。
     # 兜底判据：时间差 ±60 秒；但**电源按钮/网卡这类明确证据优先**，
-    # 不能被时间巧合覆盖（2026-11-14 实测就误判过一次：差 147 秒还报“定时器唤醒”）。
+    # 不能被时间巧合覆盖（测过一次：差 147 秒还报“定时器唤醒”）。
     gap = int(abs(time.time() - planned)) if planned else 9999
     timed_ok = bool(planned and gap <= 60)
     if timed_ok and "电源按钮" not in src and "power button" not in low \
-            and "9560" not in src and "wireless" not in low:
+            and not _is_wireless(src):
         verdict = "定时器唤醒（RTC，与预设时间相差 %d 秒）" % gap
 
     rep = {

@@ -80,20 +80,30 @@ Set-CimInstance -InputObject $o -Property @{Enable=$true}
 
 ## 三、关掉无线网卡唤醒（否则会莫名自己醒）
 
-如果出现过「刚睡下十几秒自己就亮了」，先怀疑网卡：
+如果出现过「刚睡下十几秒自己就亮了」，先怀疑网卡。先查出网卡名：
+
+```powershell
+# 看网卡名字
+Get-NetAdapter | Select-Object Name,InterfaceDescription,Status | Format-Table -AutoSize
+# 看现在谁有唤醒权
+powercfg /devicequery wake_armed
+```
+
+然后按名字关掉（名字里有 `Wireless` / `Wi-Fi` / `WLAN` 的那个）：
 
 ```
-powercfg /devicedisablewake "Intel(R) Wireless-AC 9560 160MHz"
+powercfg /devicedisablewake "<你的无线网卡名>"
 ```
 
-网卡名换成你自己的（`Get-NetAdapter` 看）。
+例：`powercfg /devicedisablewake "Intel(R) Wi-Fi 6 AX201 160MHz"`
+（名字只是举例，你的可能是 AX200 / AX211 / MediaTek MT7921 / Realtek 8822CE 等等。）
 
 这条不是可选项。装过一堆软件的笔记本上，网卡被无关的网络流量唤醒太常见；Wi-Fi 网卡又基本收不到魔术包，留着它只有副作用。
 
 想恢复：
 
 ```
-powercfg /deviceenablewake "Intel(R) Wireless-AC 9560 160MHz"
+powercfg /deviceenablewake "<同一个名字>"
 ```
 
 ## 四、醒来之后自动关屏

@@ -56,7 +56,8 @@ Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceWakeEnable |
 顺手把无线网卡唤醒也关掉（很多「睡十几秒自己亮」都是它）：
 
 ```
-powercfg /devicedisablewake "Intel(R) Wireless-AC 9560 160MHz"
+powercfg /devicequery wake_armed          # 先看名字里带 Wireless / Wi-Fi / WLAN 的那个
+powercfg /devicedisablewake "<无线网卡名>"
 ```
 
 ### 3. 让它醒来后不亮屏

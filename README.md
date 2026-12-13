@@ -40,7 +40,7 @@
 
 ## 实测结果
 
-同一台机器（MSI GS65，Intel 9560，只连 Wi-Fi），同一晚连续测：
+同一台笔记本（只连 Wi-Fi，Intel 无线网卡，Windows），同一晚连续测：
 
 | 场景 | 结果 |
 |---|---|
@@ -98,7 +98,7 @@ arduino-cli core install esp32:esp32
 #    这步不做，后面的"按键唤不醒"会让你查一整晚
 
 # 3. 烧录（串口用 CH343 那个口）
-.\scripts\flash.ps1 -Port COM6
+.\scripts\flash.ps1 -Port COM6      # COM6 换成你板子的 CH343 串口号
 
 # 4. 电脑端：收到面板命令就睡，醒了关屏
 $env:PC_PANEL = "http://192.168.1.2:8765"
@@ -113,13 +113,13 @@ python3 mini_panel.py
 
 ## 把这段话发给 agent
 
-已经有一个能操作本机的 AI（Claude Code / WorkBuddy / 任何能跑命令的 Agent），让它照手册做：
+已经有一个能操作本机的 AI（Claude Code / Cursor / 任何能跑命令的 Agent），让它照手册做：
 
 ```
 把 https://github.com/peiniwan/esp32-wake-pc clone 下来，按 SKILL.md 帮我把「远程叫醒这台电脑」配好。
 
-我的情况：<笔记本型号>，只连 Wi-Fi，`powercfg /a` 里有 S3。
-板子：ESP32-S3 DevKitC-1，已经插在机身 USB-A 口，串口是 COM<?>。
+机器情况：<笔记本型号>，只连 Wi-Fi，`powercfg /a` 里有 S3。
+板子：ESP32-S3 DevKitC-1，已经插在机身 USB-A 口，烧录串口是 COM<实际号>。
 
 要求：
 1. 先按 docs/firmware.md 检查 Arduino 核心的 USB.cpp 有没有 REMOTE_WAKEUP，没有就改并重烧；

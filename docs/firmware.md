@@ -90,7 +90,7 @@ extern "C" bool tud_remote_wakeup(void);
 arduino-cli core install esp32:esp32
 
 # 编译 + 烧录（仓库根目录）
-.\scripts\flash.ps1 -Port COM6
+.\scripts\flash.ps1 -Port COM6      # COM6 换成你板子的 CH343 串口号
 ```
 
 FQBN：
